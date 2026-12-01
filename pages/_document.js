@@ -12,7 +12,7 @@ export default function Document() {
         />
         <meta
           name="description"
-          content="Elanor Studio — Studio foto rental di Bandung. 5 ruang bertema untuk kebutuhan visual Anda. Booking slot online, tanpa double booking."
+          content="Elanor Studio — Studio foto rental di Bandung. 5 ruang bertema untuk kebutuhan visual Anda. Pilih ruang dan waktunya langsung, jadwal Anda aman sejak awal."
         />
       </Head>
       <body>

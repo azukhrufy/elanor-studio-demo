@@ -203,15 +203,16 @@ export default function Pricing() {
             Paket & Harga
           </Text>
           <Heading as="h2" fontSize={{ base: '2.25rem', md: '3.25rem' }} lineHeight="1.1">
-            Bandingkan sekali lihat,{' '}
+            Sesuaikan dengan{' '}
             <Text as="span" fontStyle="italic" color="sage.700">
-              tanpa menghitung sendiri
+              cerita Anda
             </Text>
             .
           </Heading>
           <Text fontSize="lg" color="muted" lineHeight="1.8">
-            Semua harga sudah termasuk seluruh properti yang ada di ruangan, pencahayaan studio,
-            makeup room, dan akses wash basin. Cukup bawa kamera Anda.
+            Setiap durasi dan setiap ruang, dengan harga yang sudah kami susun sejelas mungkin.
+            Pilih yang paling pas dengan rencana sesi Anda — semuanya bisa dibandingkan dalam
+            satu pandangan.
           </Text>
         </Stack>
 
@@ -296,7 +297,7 @@ export default function Pricing() {
             dengan paket 2 jam.
           </Text>
           <Button as="a" href="#booking" variant="outline" size="sm" whiteSpace="nowrap">
-            Coba booking sekarang
+            Lihat ketersediaan
           </Button>
         </Flex>
 
@@ -306,19 +307,19 @@ export default function Pricing() {
             Apa yang Anda dapatkan
           </Text>
           <Heading as="h3" fontSize={{ base: '1.75rem', md: '2.25rem' }} lineHeight="1.15">
-            Setiap paket sudah termasuk ruangan tertentu —{' '}
+            Setiap paket{' '}
             <Text as="span" fontStyle="italic" color="sage.700">
-              bukan memilih satu dari banyak
-            </Text>
-            .
+              membuka ruangnya
+            </Text>{' '}
+            untuk Anda.
           </Heading>
           <Text fontSize="md" color="muted" lineHeight="1.8">
-            Ruangan yang tercantum di kartu di bawah bebas Anda pakai selama sesi berlangsung,
-            boleh berpindah-pindah tanpa biaya tambahan. Yang bertanda{' '}
+            Ruangan yang tercantum di kartu bebas Anda gunakan selama sesi berlangsung —
+            boleh berpindah-pindah sepuasnya, tanpa biaya tambahan. Yang bertanda{' '}
             <Text as="span" fontWeight={600} color="gold">
               add-on
             </Text>{' '}
-            adalah fasilitas di luar paket yang disewa terpisah.
+            adalah fasilitas di luar paket, disewa terpisah bila diperlukan.
           </Text>
         </Stack>
 
@@ -332,10 +333,10 @@ export default function Pricing() {
         <Box bg="sage.800" color="cream" borderRadius="2xl" p={{ base: 8, md: 10 }} mb={16}>
           <Stack spacing={2} mb={7}>
             <Text fontSize="xs" letterSpacing="0.28em" textTransform="uppercase" opacity="0.72">
-              Siap booking
+              Mari Mulai
             </Text>
             <Heading as="h3" fontSize={{ base: '1.65rem', md: '2.15rem' }} color="cream">
-              Pilih paket Anda — pilihan akan terbawa ke form booking.
+              Sudah tahu ruangan mana yang Anda suka?
             </Heading>
           </Stack>
 

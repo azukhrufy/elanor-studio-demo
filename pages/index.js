@@ -24,15 +24,15 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>Elanor Studio — Studio Foto Rental Bandung | Booking Slot Online</title>
+        <title>Elanor Studio — Studio Foto Rental Bandung | Booking Online</title>
         <meta
           name="description"
-          content="Elanor Studio — 5 ruang berbeda untuk kebutuhan visual Anda. Tropical Space, Limbo White, Silver, Pastel, dan Vintage. Booking slot langsung, tanpa double booking."
+          content="Elanor Studio — studio foto rental di Bandung dengan 5 ruang bertema: Tropical Space, Limbo White, Silver, Pastel, dan Vintage. Pilih ruang dan waktunya langsung, tanpa perlu menunggu balasan chat."
         />
         <meta property="og:title" content="Elanor Studio — Studio Foto Rental Bandung" />
         <meta
           property="og:description"
-          content="5 ruang berbeda untuk kebutuhan visual Anda. Booking slot online, langsung terkunci."
+          content="5 ruang berbeda untuk kebutuhan visual Anda. Pilih ruang dan waktunya langsung, jadwal Anda aman sejak awal."
         />
         <meta property="og:type" content="website" />
       </Head>

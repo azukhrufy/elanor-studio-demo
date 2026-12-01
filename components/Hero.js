@@ -75,7 +75,8 @@ export default function Hero() {
 
           <Text fontSize={{ base: 'md', md: 'lg' }} color="cream" opacity="0.9" maxW="lg">
             Studio foto rental di Bandung dengan 5 ruang berbeda — Tropical Space, Limbo White,
-            Silver, Pastel, sampai Vintage. Pilih ruang, pilih jam, langsung terkunci untuk Anda.
+            Silver, Pastel, sampai Vintage. Pilih ruangan yang paling pas dengan konsep Anda, lalu
+            tentukan sendiri kapan Anda ingin memotret.
           </Text>
 
           <Stack direction={{ base: 'column', sm: 'row' }} spacing={4} pt={2}>

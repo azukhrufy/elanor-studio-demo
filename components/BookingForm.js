@@ -184,8 +184,8 @@ export default function BookingForm() {
     }
     if (startHour === null) {
       toast({
-        title: 'Pilih jam mulai',
-        description: 'Klik salah satu slot yang masih tersedia.',
+        title: 'Pilih jam terlebih dahulu',
+        description: 'Klik salah satu waktu yang masih tersedia.',
         status: 'warning',
         duration: 3000,
         isClosable: true,
@@ -197,8 +197,8 @@ export default function BookingForm() {
     const taken = Array.from({ length: duration }).some((_, k) => isBooked(spaceId, date, startHour + k));
     if (taken) {
       toast({
-        title: 'Slot baru saja diambil',
-        description: 'Silakan pilih jam lain. Slot yang sudah terisi tidak bisa dipesan dua kali.',
+        title: 'Waktu itu baru saja diambil orang lain',
+        description: 'Silakan pilih jam lain. Waktu yang sudah terisi tidak dapat dipesan dua kali.',
         status: 'error',
         duration: 4000,
         isClosable: true,
@@ -220,8 +220,8 @@ export default function BookingForm() {
 
     if (!rec) {
       toast({
-        title: 'Slot sudah terisi',
-        description: 'Ada booking lain yang masuk lebih dulu. Pilih jam berbeda.',
+        title: 'Waktu sudah terisi',
+        description: 'Ada pemesanan lain yang masuk lebih dulu. Silakan pilih jam berbeda.',
         status: 'error',
         duration: 4000,
         isClosable: true,
@@ -242,8 +242,8 @@ export default function BookingForm() {
     setStartHour(null);
 
     toast({
-      title: 'Booking berhasil',
-      description: 'Slot sudah terkunci untuk Anda.',
+      title: 'Pemesanan berhasil',
+      description: 'Waktu tersebut kini menjadi milik Anda.',
       status: 'success',
       duration: 3000,
       isClosable: true,
@@ -255,18 +255,18 @@ export default function BookingForm() {
       <Container maxW="7xl">
         <Stack spacing={5} mb={12} maxW="2xl">
           <Text fontSize="xs" letterSpacing="0.32em" textTransform="uppercase" color="sage.700">
-            Booking Slot
+            Pilih Jadwal
           </Text>
           <Heading as="h2" fontSize={{ base: '2.25rem', md: '3.25rem' }} lineHeight="1.1">
-            Pilih ruang, pilih jam,{' '}
+            Waktu Anda,{' '}
             <Text as="span" fontStyle="italic" color="sage.700">
-              langsung terkunci
+              untuk Anda sendiri
             </Text>
             .
           </Heading>
           <Text fontSize="lg" color="muted" lineHeight="1.8">
-            Slot yang sudah dipesan orang lain langsung tidak bisa dipilih lagi. Tidak ada lagi
-            double booking, dan tidak perlu menunggu balasan chat untuk tahu jadwal kosong.
+            Pilih ruang dan jam yang Anda inginkan. Begitu ditentukan, waktu itu hanya milik
+            Anda — tanpa perlu menunggu balasan chat, tanpa khawatir berbenturan dengan sesi lain.
           </Text>
         </Stack>
 
@@ -535,7 +535,7 @@ export default function BookingForm() {
                       4 · Jam Mulai
                     </FormLabel>
                     <Text fontSize="xs" color="sage.700">
-                      {availableCount} slot tersedia
+                      {availableCount} waktu tersedia
                     </Text>
                   </Flex>
 
@@ -635,7 +635,7 @@ export default function BookingForm() {
                 </FormControl>
 
                 <Button size="lg" w="100%" onClick={handleBook} py={7} fontSize="md">
-                  Kunci Slot Sekarang
+                  Konfirmasi Jadwal
                 </Button>
 
                 <Text fontSize="xs" color="muted" textAlign="center">
@@ -651,7 +651,7 @@ export default function BookingForm() {
             <Stack spacing={6} position={{ lg: 'sticky' }} top={{ lg: '120px' }}>
               <Box bg="sage.800" color="cream" borderRadius="2xl" p={{ base: 6, md: 8 }}>
                 <Text fontSize="xs" letterSpacing="0.28em" textTransform="uppercase" opacity="0.72">
-                  Ringkasan Booking
+                  Ringkasan Pemesanan
                 </Text>
                 <Stack spacing={3} mt={5}>
                   <Flex justify="space-between" align="baseline" gap={3}>
@@ -721,7 +721,7 @@ export default function BookingForm() {
                   <AlertIcon color="sage.700" />
                   <Box>
                     <Text fontWeight={600} color="sage.800" fontSize="sm">
-                      Slot terkunci untuk {confirmation.name}
+                      Jadwal Anda sudah disiapkan untuk {confirmation.name}
                     </Text>
                     <Text fontSize="xs" color="muted" mt={1}>
                       {confirmation.spaceName} · {fmtHour(confirmation.hour)}–
@@ -734,7 +734,7 @@ export default function BookingForm() {
               <Box bg="white" border="1px" borderColor="sand" borderRadius="2xl" p={{ base: 6, md: 7 }}>
                 <Flex justify="space-between" align="center" mb={4}>
                   <Text fontSize="sm" fontWeight={600} color="ink">
-                    Slot {space?.name}
+                    Waktu tersedia — {space?.name}
                   </Text>
                   <Badge colorScheme="green" borderRadius="full" px={3}>
                     {availableCount} tersedia
@@ -742,8 +742,8 @@ export default function BookingForm() {
                 </Flex>
 
                 <Text fontSize="xs" color="muted" lineHeight="1.7" mb={5}>
-                  Warna gelap menandakan slot sudah dipesan orang lain dan tidak bisa dipilih.
-                  Sistem menolak booking ganda secara otomatis.
+                  Warna pudar menandakan waktu sudah dipesan orang lain dan tidak dapat dipilih
+                  lagi. Jadwal Anda aman sejak awal.
                 </Text>
 
                 <Flex gap={2} flexWrap="wrap">
@@ -769,7 +769,7 @@ export default function BookingForm() {
 
                 <Flex justify="space-between" align="center" mt={6} pt={5} borderTop="1px" borderColor="sand">
                   <Text fontSize="xs" color="muted">
-                    {bookings.length} slot sudah dipesan
+                    {bookings.length} waktu sudah dipesan
                   </Text>
                   <HStack spacing={2}>
                     <Button size="xs" variant="ghost" color="muted" onClick={reseed} fontWeight={400}>
