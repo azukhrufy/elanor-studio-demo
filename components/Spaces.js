@@ -69,7 +69,7 @@ export default function Spaces() {
       <Container maxW="7xl">
         <Stack spacing={5} mb={14} maxW="2xl">
           <Text fontSize="xs" letterSpacing="0.32em" textTransform="uppercase" color="sage.700">
-            Galeri Ruangan
+            Studio Gallery
           </Text>
           <Heading as="h2" fontSize={{ base: '2.25rem', md: '3.25rem' }} lineHeight="1.1">
             Lima ruang,{' '}
@@ -79,8 +79,10 @@ export default function Spaces() {
             yang berbeda.
           </Heading>
           <Text fontSize="lg" color="muted" lineHeight="1.8">
-            Setiap ruang disiapkan dengan properti dan pencahayaan khusus, sehingga Anda cukup
-            datang dan memotret. Semua foto di bawah adalah tampilan asli studio.
+            Foto di bawah adalah <Text as="span" fontWeight={600} color="ink">kondisi aktual ruangan</Text> —
+            dinding, lantai, furnitur, dan pencahayaannya, bukan hasil edit. Supaya Anda tahu persis
+            tempat yang akan dipakai sebelum datang. Hasil foto yang pernah diambil di ruangan-ruangan
+            ini ada di bagian Portfolio di bawah.
           </Text>
         </Stack>
 

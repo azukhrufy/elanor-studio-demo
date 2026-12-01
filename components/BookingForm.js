@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   AlertIcon,
@@ -24,7 +24,7 @@ import {
   useToast,
 } from '@chakra-ui/react';
 import { ChevronLeftIcon, ChevronRightIcon } from '@chakra-ui/icons';
-import { SPACES, OPEN_HOUR, CLOSE_HOUR, BUSINESS, rupiah } from '@/lib/data';
+import { SPACES, PACKAGES, OPEN_HOUR, CLOSE_HOUR, BUSINESS, rupiah } from '@/lib/data';
 import { useBookings, isoDate } from '@/lib/useBookings';
 
 const SESSION_TYPES = [
@@ -87,6 +87,31 @@ export default function BookingForm() {
   const [form, setForm] = useState({ name: '', phone: '', type: SESSION_TYPES[0], note: '' });
   const [confirmation, setConfirmation] = useState(null);
 
+  /* --- Paket terbawa dari CTA (query ?paket=<id>) --- */
+  const [packageId, setPackageId] = useState(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const q = new URLSearchParams(window.location.search).get('paket');
+    if (q && PACKAGES.some((p) => p.id === q)) {
+      setPackageId(q);
+      // Sasarkan tampilan ke form booking bila dibuka lewat CTA.
+      const el = document.getElementById('booking');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
+  const selectedPackage = PACKAGES.find((p) => p.id === packageId) || null;
+
+  // Ruangan yang boleh dipilih: hanya ruangan di dalam paket terpilih.
+  // Tanpa paket terpilih, semua ruangan boleh dipilih.
+  const allowedSpaces = useMemo(() => {
+    if (!selectedPackage) return SPACES;
+    return SPACES.filter(
+      (s) => selectedPackage.rooms.includes(s.id) || (selectedPackage.facilities || []).includes(s.id)
+    );
+  }, [selectedPackage]);
+
   const space = SPACES.find((s) => s.id === spaceId);
 
   /* --- Navigasi bulan --- */
@@ -118,6 +143,21 @@ export default function BookingForm() {
       return d.getFullYear() === y && d.getMonth() === m;
     }).length;
   }, [bookings, viewMonth]);
+
+  /**
+   * Estimasi harga.
+   * Bila paket dipilih, ambil harga paket untuk durasi tersebut (harga asli
+   * pricelist, bukan tarif per jam dikalikan durasi). Tanpa paket, pakai tarif
+   * per jam ruangan yang sedang dipilih.
+   */
+  const estimatePrice = useMemo(() => {
+    if (selectedPackage) {
+      const hit = selectedPackage.packs.find((p) => p.hours === duration);
+      return hit ? hit.price : Math.round(selectedPackage.hourly * duration);
+    }
+    const roomRate = space?.chapter === 'Chapter II' ? 225000 : 275000;
+    return roomRate * duration;
+  }, [selectedPackage, duration, space]);
 
   const slots = useMemo(() => {
     return HOURS.map((h) => {
@@ -230,6 +270,52 @@ export default function BookingForm() {
           </Text>
         </Stack>
 
+        {selectedPackage && (
+          <Flex
+            align="center"
+            justify="space-between"
+            gap={5}
+            direction={{ base: 'column', sm: 'row' }}
+            bg="sage.50"
+            border="1px"
+            borderColor="sage.200"
+            borderRadius="2xl"
+            px={{ base: 6, md: 8 }}
+            py={5}
+            mb={10}
+          >
+            <Flex align="center" gap={3}>
+              <Badge bg="sage.700" color="cream" borderRadius="full" px={3} py={1} fontSize="xs">
+                Paket terpilih
+              </Badge>
+              <Stack spacing={0}>
+                <Text fontWeight={600} color="ink" fontSize="sm">
+                  {selectedPackage.chapter} — {selectedPackage.name}
+                </Text>
+                <Text fontSize="xs" color="muted">
+                  {selectedPackage.rooms.length} ruangan bebas dipakai · mulai{' '}
+                  {rupiah(selectedPackage.packs[0].price)}
+                </Text>
+              </Stack>
+            </Flex>
+            <HStack spacing={2}>
+              <Button
+                as="a"
+                href={`?paket=${selectedPackage.id}#harga`}
+                size="sm"
+                variant="ghost"
+                color="sage.700"
+                fontWeight={400}
+              >
+                Lihat detail
+              </Button>
+              <Button size="sm" variant="outline" borderColor="sage.700" color="sage.700" onClick={() => setPackageId(null)}>
+                Ganti paket
+              </Button>
+            </HStack>
+          </Flex>
+        )}
+
         <Grid templateColumns={{ base: '1fr', lg: '1.15fr 0.85fr' }} gap={10} alignItems="start">
           {/* ---- FORM ---- */}
           <GridItem>
@@ -249,12 +335,29 @@ export default function BookingForm() {
                     size="lg"
                     bg="cream"
                   >
-                    {SPACES.map((s) => (
+                    {allowedSpaces.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.name} — {s.chapter}
                       </option>
                     ))}
                   </Select>
+                  {selectedPackage && (
+                    <Text fontSize="xs" color="sage.700" mt={2} lineHeight="1.6">
+                      Hanya ruangan di dalam{' '}
+                      <Text as="span" fontWeight={600}>
+                        {selectedPackage.chapter}
+                      </Text>{' '}
+                      yang ditampilkan. Ingin ruangan lain?{' '}
+                      <Text
+                        as="button"
+                        textDecoration="underline"
+                        onClick={() => setPackageId(null)}
+                        color="sage.800"
+                      >
+                        Hapus pilihan paket
+                      </Text>
+                    </Text>
+                  )}
                 </FormControl>
 
                 <FormControl>
@@ -551,11 +654,19 @@ export default function BookingForm() {
                   Ringkasan Booking
                 </Text>
                 <Stack spacing={3} mt={5}>
-                  <Flex justify="space-between">
-                    <Text opacity="0.72" fontSize="sm">
+                  <Flex justify="space-between" align="baseline" gap={3}>
+                    <Text opacity="0.72" fontSize="sm" whiteSpace="nowrap">
+                      Paket
+                    </Text>
+                    <Text fontWeight={500} textAlign="right">
+                      {selectedPackage ? selectedPackage.chapter : 'Belum dipilih'}
+                    </Text>
+                  </Flex>
+                  <Flex justify="space-between" align="baseline" gap={3}>
+                    <Text opacity="0.72" fontSize="sm" whiteSpace="nowrap">
                       Ruangan
                     </Text>
-                    <Text fontWeight={500}>{space?.name}</Text>
+                    <Text fontWeight={500} textAlign="right">{space?.name}</Text>
                   </Flex>
                   <Flex justify="space-between">
                     <Text opacity="0.72" fontSize="sm">
@@ -590,14 +701,19 @@ export default function BookingForm() {
 
                 <Divider my={5} borderColor="rgba(247,242,235,0.22)" />
 
-                <Flex justify="space-between" align="baseline">
+                <Flex justify="space-between" align="baseline" gap={3}>
                   <Text opacity="0.72" fontSize="sm">
                     Estimasi
                   </Text>
                   <Text className="serif" fontSize="2xl">
-                    {startHour !== null ? rupiah(Math.round((space?.chapter === 'Chapter II' ? 225000 : 275000) * duration)) : '—'}
+                    {startHour !== null ? rupiah(estimatePrice) : '—'}
                   </Text>
                 </Flex>
+                {startHour !== null && selectedPackage && (
+                  <Text fontSize="10px" opacity="0.62" textAlign="right" mt={1}>
+                    Harga paket {selectedPackage.chapter} untuk {duration} jam
+                  </Text>
+                )}
               </Box>
 
               {confirmation && (
