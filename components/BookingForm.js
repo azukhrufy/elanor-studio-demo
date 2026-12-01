@@ -14,6 +14,7 @@ import {
   GridItem,
   Heading,
   HStack,
+  IconButton,
   Input,
   Select,
   SimpleGrid,
@@ -22,6 +23,7 @@ import {
   Textarea,
   useToast,
 } from '@chakra-ui/react';
+import { ChevronLeftIcon, ChevronRightIcon } from '@chakra-ui/icons';
 import { SPACES, OPEN_HOUR, CLOSE_HOUR, BUSINESS, rupiah } from '@/lib/data';
 import { useBookings, isoDate } from '@/lib/useBookings';
 
@@ -37,19 +39,42 @@ const SESSION_TYPES = [
 
 const DURATIONS = [2, 4, 6, 8];
 
-function nextDays(n) {
-  const out = [];
-  const now = new Date();
-  for (let i = 0; i < n; i++) {
-    const d = new Date(now);
-    d.setDate(d.getDate() + i);
-    out.push(d);
-  }
-  return out;
-}
-
 const HOURS = Array.from({ length: CLOSE_HOUR - OPEN_HOUR }, (_, i) => OPEN_HOUR + i);
 const fmtHour = (h) => `${String(h).padStart(2, '0')}.00`;
+
+/** Nama bulan & hari dalam Bahasa Indonesia (Senin pertama, konvensi lokal). */
+const MONTHS = [
+  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+];
+const WEEKDAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+
+/** Booking dibuka sampai N bulan ke depan dari bulan berjalan. Ubah di sini bila perlu. */
+const MAX_MONTHS_AHEAD = 6;
+
+/** Potong jam ke tengah malam supaya perbandingan tanggal tidak salah karena waktu. */
+const startOfDay = (d) => {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  return x;
+};
+
+/**
+ * Susun kalender satu bulan (Senin pertama). Sel kosong di awal/akhir bulan
+ * diisi null supaya posisi tanggal selalu benar di bawah nama harinya.
+ */
+function buildMonthGrid(viewMonth) {
+  const y = viewMonth.getFullYear();
+  const m = viewMonth.getMonth();
+  const firstWeekday = (new Date(y, m, 1).getDay() + 6) % 7; // Sen = 0 ... Min = 6
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+  const cells = [];
+  for (let i = 0; i < firstWeekday; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(startOfDay(new Date(y, m, d)));
+  while (cells.length % 7 !== 0) cells.push(null);
+  return cells;
+}
 
 export default function BookingForm() {
   const { bookings, ready, isBooked, book, reseed, reset } = useBookings();
@@ -63,7 +88,36 @@ export default function BookingForm() {
   const [confirmation, setConfirmation] = useState(null);
 
   const space = SPACES.find((s) => s.id === spaceId);
-  const days = useMemo(() => nextDays(14), []);
+
+  /* --- Navigasi bulan --- */
+  const today = useMemo(() => startOfDay(new Date()), []);
+  const [viewMonth, setViewMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
+
+  const monthGrid = useMemo(() => buildMonthGrid(viewMonth), [viewMonth]);
+
+  const minMonthTime = new Date(today.getFullYear(), today.getMonth(), 1).getTime();
+  const maxMonthTime = new Date(today.getFullYear(), today.getMonth() + MAX_MONTHS_AHEAD, 1).getTime();
+  const canGoPrev = viewMonth.getTime() > minMonthTime;
+  const canGoNext = viewMonth.getTime() < maxMonthTime;
+
+  const changeMonth = (delta) => {
+    const next = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + delta, 1);
+    if (next.getTime() < minMonthTime || next.getTime() > maxMonthTime) return;
+    setViewMonth(next);
+  };
+
+  // Jumlah booking pada bulan yang sedang ditampilkan.
+  const bookedInMonth = useMemo(() => {
+    const y = viewMonth.getFullYear();
+    const m = viewMonth.getMonth();
+    return bookings.filter((b) => {
+      const d = new Date(b.date + 'T00:00:00');
+      return d.getFullYear() === y && d.getMonth() === m;
+    }).length;
+  }, [bookings, viewMonth]);
 
   const slots = useMemo(() => {
     return HOURS.map((h) => {
@@ -209,11 +263,12 @@ export default function BookingForm() {
                   </FormLabel>
 
                   <Box border="1px" borderColor="sand" borderRadius="lg" overflow="hidden" bg="cream">
+                    {/* Header bulan + navigasi */}
                     <Flex
                       justify="space-between"
                       align="center"
-                      px={4}
-                      py={2.5}
+                      px={3}
+                      py={2}
                       borderBottom="1px"
                       borderColor="sand"
                     >
@@ -224,63 +279,125 @@ export default function BookingForm() {
                         color="sage.700"
                         fontWeight={500}
                       >
-                        {new Date(date).toLocaleDateString('id-ID', {
-                          month: 'long',
-                          year: 'numeric',
-                        })}
+                        {MONTHS[viewMonth.getMonth()]} {viewMonth.getFullYear()}
                       </Text>
-                      <Text fontSize="xs" color="muted">
-                        14 hari ke depan
-                      </Text>
+                      <HStack spacing={1}>
+                        <IconButton
+                          aria-label="Bulan sebelumnya"
+                          icon={<ChevronLeftIcon boxSize={5} />}
+                          size="sm"
+                          variant="ghost"
+                          borderRadius="md"
+                          color="sage.800"
+                          isDisabled={!canGoPrev}
+                          onClick={() => changeMonth(-1)}
+                        />
+                        <IconButton
+                          aria-label="Bulan berikutnya"
+                          icon={<ChevronRightIcon boxSize={5} />}
+                          size="sm"
+                          variant="ghost"
+                          borderRadius="md"
+                          color="sage.800"
+                          isDisabled={!canGoNext}
+                          onClick={() => changeMonth(1)}
+                        />
+                      </HStack>
                     </Flex>
 
-                    <SimpleGrid columns={{ base: 4, sm: 7 }} spacing={0}>
-                      {days.map((d) => {
+                    {/* Nama hari */}
+                    <SimpleGrid columns={7} spacing={0}>
+                      {WEEKDAYS.map((w) => (
+                        <Box
+                          key={w}
+                          py={2}
+                          textAlign="center"
+                          borderRight="1px"
+                          borderBottom="1px"
+                          borderColor="sand"
+                        >
+                          <Text fontSize="10px" letterSpacing="0.08em" textTransform="uppercase" color="muted" lineHeight="1">
+                            {w}
+                          </Text>
+                        </Box>
+                      ))}
+                    </SimpleGrid>
+
+                    {/* Tanggal */}
+                    <SimpleGrid columns={7} spacing={0}>
+                      {monthGrid.map((d, i) => {
+                        if (!d) {
+                          return (
+                            <Box
+                              key={`blank-${i}`}
+                              minH="52px"
+                              bg="cream"
+                              borderRight="1px"
+                              borderBottom="1px"
+                              borderColor="sand"
+                            />
+                          );
+                        }
+
                         const value = isoDate(d);
                         const active = value === date;
+                        const isPast = d.getTime() < today.getTime();
+                        const isToday = d.getTime() === today.getTime();
+
                         return (
                           <Box
                             as="button"
                             key={value}
                             type="button"
+                            disabled={isPast}
                             onClick={() => {
+                              if (isPast) return;
                               setDate(value);
                               setStartHour(null);
                             }}
-                            px={1}
-                            py={2.5}
-                            minH="58px"
+                            py={2}
+                            minH="52px"
                             display="flex"
-                            flexDirection="column"
                             alignItems="center"
                             justifyContent="center"
-                            gap={0.5}
-                            bg={active ? 'sage.700' : 'transparent'}
-                            color={active ? 'cream' : 'ink'}
+                            bg={active ? 'sage.700' : isPast ? 'creamDark' : 'transparent'}
+                            color={active ? 'cream' : isPast ? 'muted' : 'ink'}
                             borderRight="1px"
                             borderBottom="1px"
                             borderColor="sand"
-                            cursor="pointer"
-                            _hover={{ bg: active ? 'sage.800' : 'creamDark' }}
+                            cursor={isPast ? 'not-allowed' : 'pointer'}
+                            opacity={isPast ? 0.45 : 1}
+                            _hover={isPast ? {} : { bg: active ? 'sage.800' : 'creamDark' }}
                             transition="background-color 0.15s ease"
+                            position="relative"
                           >
-                            <Text
-                              fontSize="10px"
-                              letterSpacing="0.06em"
-                              textTransform="uppercase"
-                              opacity={active ? 0.85 : 0.55}
-                              whiteSpace="nowrap"
-                              lineHeight="1"
-                            >
-                              {d.toLocaleDateString('id-ID', { weekday: 'short' })}
-                            </Text>
-                            <Text fontSize="15px" fontWeight={600} lineHeight="1.1">
+                            <Text fontSize="13px" fontWeight={active || isToday ? 600 : 400} lineHeight="1">
                               {d.getDate()}
                             </Text>
+                            {isToday && !active && (
+                              <Box
+                                position="absolute"
+                                bottom="7px"
+                                w="4px"
+                                h="4px"
+                                borderRadius="full"
+                                bg="sage.600"
+                              />
+                            )}
                           </Box>
                         );
                       })}
                     </SimpleGrid>
+
+                    {/* Keterangan */}
+                    <Flex justify="space-between" align="center" px={4} py={2}>
+                      <Text fontSize="10px" color="muted" letterSpacing="0.06em">
+                        Titik = hari ini · pudar = sudah lewat
+                      </Text>
+                      <Text fontSize="10px" color="sage.700" letterSpacing="0.06em">
+                        {bookedInMonth} booking bulan ini
+                      </Text>
+                    </Flex>
                   </Box>
                 </FormControl>
 

@@ -1,12 +1,17 @@
 import Head from 'next/head';
+import dynamic from 'next/dynamic';
 import { Box } from '@chakra-ui/react';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import Spaces from '@/components/Spaces';
 import Pricing from '@/components/Pricing';
-import BookingForm from '@/components/BookingForm';
 import Testimonials from '@/components/Testimonials';
 import Contact, { Footer } from '@/components/Contact';
+
+// Form booking berisi kalender yang bergantung pada "hari ini", jadi dimuat
+// murni di sisi klien (ssr:false) supaya tanggal di server saat build tidak
+// bentrok dengan tanggal di browser pengguna.
+const BookingForm = dynamic(() => import('@/components/BookingForm'), { ssr: false });
 
 // PainPoints (masalah & solusi sistem booking) TIDAK dirender di web publik.
 // Kontennya ditujukan untuk pemilik Elanor saat presentasi, bukan untuk pelanggan
