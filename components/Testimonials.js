@@ -88,7 +88,7 @@ export default function Testimonials() {
           </Box>
         </Flex>
 
-        <SimpleGrid columns={{ base: 1, md: 2 }} spacing={7}>
+        <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={7}>
           {TESTIMONIALS.map((t) => (
             <Quote key={t.name} t={t} />
           ))}
