@@ -207,41 +207,81 @@ export default function BookingForm() {
                   <FormLabel fontSize="sm" color="muted" letterSpacing="0.14em" textTransform="uppercase">
                     2 · Pilih Tanggal
                   </FormLabel>
-                  <SimpleGrid columns={{ base: 3, sm: 4, md: 7 }} spacing={2}>
-                    {days.map((d) => {
-                      const value = isoDate(d);
-                      const active = value === date;
-                      return (
-                        <Button
-                          key={value}
-                          onClick={() => {
-                            setDate(value);
-                            setStartHour(null);
-                          }}
-                          size="sm"
-                          py={4}
-                          flexDir="column"
-                          gap={0}
-                          bg={active ? 'sage.700' : 'cream'}
-                          color={active ? 'cream' : 'ink'}
-                          border="1px"
-                          borderColor={active ? 'sage.700' : 'sand'}
-                          _hover={{ bg: active ? 'sage.800' : 'creamDark' }}
-                          fontWeight={400}
-                        >
-                          <Text fontSize="10px" letterSpacing="0.12em" textTransform="uppercase" opacity={active ? 0.85 : 0.6}>
-                            {d.toLocaleDateString('id-ID', { weekday: 'short' })}
-                          </Text>
-                          <Text fontSize="md" fontWeight={600}>
-                            {d.getDate()}
-                          </Text>
-                          <Text fontSize="9px" opacity={active ? 0.8 : 0.5}>
-                            {d.toLocaleDateString('id-ID', { month: 'short' })}
-                          </Text>
-                        </Button>
-                      );
-                    })}
-                  </SimpleGrid>
+
+                  <Box border="1px" borderColor="sand" borderRadius="lg" overflow="hidden" bg="cream">
+                    <Flex
+                      justify="space-between"
+                      align="center"
+                      px={4}
+                      py={2.5}
+                      borderBottom="1px"
+                      borderColor="sand"
+                    >
+                      <Text
+                        fontSize="xs"
+                        letterSpacing="0.16em"
+                        textTransform="uppercase"
+                        color="sage.700"
+                        fontWeight={500}
+                      >
+                        {new Date(date).toLocaleDateString('id-ID', {
+                          month: 'long',
+                          year: 'numeric',
+                        })}
+                      </Text>
+                      <Text fontSize="xs" color="muted">
+                        14 hari ke depan
+                      </Text>
+                    </Flex>
+
+                    <SimpleGrid columns={{ base: 4, sm: 7 }} spacing={0}>
+                      {days.map((d) => {
+                        const value = isoDate(d);
+                        const active = value === date;
+                        return (
+                          <Box
+                            as="button"
+                            key={value}
+                            type="button"
+                            onClick={() => {
+                              setDate(value);
+                              setStartHour(null);
+                            }}
+                            px={1}
+                            py={2.5}
+                            minH="58px"
+                            display="flex"
+                            flexDirection="column"
+                            alignItems="center"
+                            justifyContent="center"
+                            gap={0.5}
+                            bg={active ? 'sage.700' : 'transparent'}
+                            color={active ? 'cream' : 'ink'}
+                            borderRight="1px"
+                            borderBottom="1px"
+                            borderColor="sand"
+                            cursor="pointer"
+                            _hover={{ bg: active ? 'sage.800' : 'creamDark' }}
+                            transition="background-color 0.15s ease"
+                          >
+                            <Text
+                              fontSize="10px"
+                              letterSpacing="0.06em"
+                              textTransform="uppercase"
+                              opacity={active ? 0.85 : 0.55}
+                              whiteSpace="nowrap"
+                              lineHeight="1"
+                            >
+                              {d.toLocaleDateString('id-ID', { weekday: 'short' })}
+                            </Text>
+                            <Text fontSize="15px" fontWeight={600} lineHeight="1.1">
+                              {d.getDate()}
+                            </Text>
+                          </Box>
+                        );
+                      })}
+                    </SimpleGrid>
+                  </Box>
                 </FormControl>
 
                 <FormControl>
@@ -283,27 +323,45 @@ export default function BookingForm() {
                     {slots.map((s) => {
                       const active = startHour === s.hour;
                       return (
-                        <Button
+                        <Box
+                          as="button"
                           key={s.hour}
-                          size="sm"
-                          py={5}
+                          type="button"
                           isDisabled={!s.available}
+                          disabled={!s.available}
                           onClick={() => setStartHour(s.hour)}
+                          px={1}
+                          py={2.5}
+                          minH="56px"
+                          display="flex"
+                          flexDirection="column"
+                          alignItems="center"
+                          justifyContent="center"
+                          gap={0.5}
+                          borderRadius="lg"
                           bg={active ? 'sage.700' : s.available ? 'cream' : 'sand'}
                           color={active ? 'cream' : s.available ? 'ink' : 'sage.900'}
                           border="1px"
                           borderColor={active ? 'sage.700' : s.available ? 'sand' : 'sage.200'}
+                          cursor={s.available ? 'pointer' : 'not-allowed'}
+                          opacity={s.available ? 1 : 0.75}
                           _hover={s.available ? { bg: active ? 'sage.800' : 'creamDark' } : {}}
+                          transition="background-color 0.15s ease"
                         >
-                          <Stack spacing={0} align="center">
-                            <Text fontSize="sm" fontWeight={600}>
-                              {fmtHour(s.hour)}
-                            </Text>
-                            <Text fontSize="8.5px" letterSpacing="0.1em" textTransform="uppercase" opacity={0.8}>
-                              {s.available ? 'tersedia' : s.conflict ? 'terisi' : '—'}
-                            </Text>
-                          </Stack>
-                        </Button>
+                          <Text fontSize="13px" fontWeight={600} lineHeight="1.1" whiteSpace="nowrap">
+                            {fmtHour(s.hour)}
+                          </Text>
+                          <Text
+                            fontSize="8.5px"
+                            letterSpacing="0.08em"
+                            textTransform="uppercase"
+                            opacity={0.85}
+                            whiteSpace="nowrap"
+                            lineHeight="1"
+                          >
+                            {s.available ? 'tersedia' : s.conflict ? 'terisi' : '—'}
+                          </Text>
+                        </Box>
                       );
                     })}
                   </SimpleGrid>
@@ -493,16 +551,24 @@ export default function BookingForm() {
 
               <Box bg="creamDark" borderRadius="2xl" p={{ base: 6, md: 7 }}>
                 <Text fontSize="sm" fontWeight={600} color="ink" mb={2}>
-                  Cara booking saat ini
+                  Butuh bantuan memilih ruangan?
                 </Text>
-                <Text fontSize="sm" color="muted" lineHeight="1.8">
-                  Saat ini booking dilakukan lewat WhatsApp ke{' '}
-                  <Text as="span" color="sage.700" fontWeight={600}>
-                    {BUSINESS.phone}
-                  </Text>
-                  . Jika slot di atas sudah aktif, calon penyewa bisa langsung mengetahui
-                  ketersediaan tanpa perlu menunggu balasan admin.
+                <Text fontSize="sm" color="muted" lineHeight="1.8" mb={5}>
+                  Tim kami siap membantu Anda memilih ruangan yang paling cocok dengan konsep foto
+                  Anda, atau menyesuaikan jam jika jadwal yang diinginkan penuh.
                 </Text>
+                <Button
+                  as="a"
+                  href={`https://wa.me/${BUSINESS.phoneRaw}`}
+                  isExternal
+                  size="sm"
+                  variant="outline"
+                  borderColor="sage.700"
+                  color="sage.700"
+                  w="100%"
+                >
+                  Chat kami di WhatsApp
+                </Button>
               </Box>
             </Stack>
           </GridItem>
