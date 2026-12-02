@@ -54,7 +54,11 @@ export default function Navbar() {
                 href={l.href}
                 fontSize="sm"
                 color="ink"
-                _hover={{ color: 'sage.700', textDecoration: 'none' }}
+                _hover={{
+                  color: 'sage.700',
+                  textDecoration: 'none',
+                  _after: { width: '100%' },
+                }}
                 position="relative"
                 _after={{
                   content: '""',
@@ -66,7 +70,6 @@ export default function Navbar() {
                   bg: 'sage.700',
                   transition: 'width 0.25s',
                 }}
-                _hoverAfter={{ width: '100%' }}
               >
                 {l.label}
               </Link>
@@ -86,24 +89,29 @@ export default function Navbar() {
         </Flex>
 
         {isOpen && (
-          <Stack mt={4} pb={4} spacing={1} display={{ md: 'none' }}>
-            {LINKS.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                py={2}
-                fontSize="md"
-                color="ink"
-                _hover={{ textDecoration: 'none', color: 'sage.700' }}
-                onClick={onToggle}
-              >
-                {l.label}
-              </Link>
-            ))}
-            <Button as="a" href="#booking" mt={2} size="sm" onClick={onToggle}>
-              Booking Studio
-            </Button>
-          </Stack>
+          <Box display={{ base: 'block', md: 'none' }} mt={3} pb={2}>
+            <Stack as="nav" spacing={0} borderTop="1px" borderColor="sand">
+              {LINKS.map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  onClick={onToggle}
+                  py={3.5}
+                  px={1}
+                  fontSize="md"
+                  color="ink"
+                  borderBottom="1px"
+                  borderColor="sand"
+                  _hover={{ textDecoration: 'none', color: 'sage.700', bg: 'creamDark' }}
+                >
+                  {l.label}
+                </Link>
+              ))}
+              <Button as="a" href="#booking" mt={4} size="md" w="100%" py={6} onClick={onToggle}>
+                Booking Studio
+              </Button>
+            </Stack>
+          </Box>
         )}
       </Container>
     </Box>
